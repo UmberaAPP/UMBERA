@@ -40,13 +40,13 @@
 
 ---
 
-**Umbera** is a private communication platform built on one rule: *the server should never know who talks to whom.*
+**Umbera** is a private communication platform built on one rule: *the server should learn as little as possible about who talks to whom.*
 This repository contains the code that enforces that rule — the cryptographic core that runs on every
 Umbera device. It is open source under the Apache License 2.0, so that anyone can read it, run its tests, check our
 claims and reuse it.
 
 > No phone number. No email. Post-quantum end-to-end encryption. Sealed sender.
-> A relay that moves padded ciphertext between rotating mailbox addresses and learns nothing else.
+> A relay that moves padded ciphertext between rotating mailbox addresses, with the sender sealed inside.
 
 ## Quick start
 
@@ -152,7 +152,7 @@ Multiplatform code built on top of it.
 2. It is wrapped together with the sender's identity into an **inner package**.
 3. The inner package is **sealed** to the recipient with a fresh ephemeral X25519 key and an ML-KEM-1024
    encapsulation; both secrets feed one HKDF, so the seal holds if either primitive survives.
-4. The result is **padded** to a fixed size bucket so length reveals little.
+4. The result is **padded** to a size bucket (for messages 16 KB, then 32 KB, 64 KB…), so the server sees the bucket, not the length.
 5. It is delivered to a **rendezvous address** that only the two peers can compute:
 
 <p align="center">
