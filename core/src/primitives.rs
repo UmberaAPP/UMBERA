@@ -630,7 +630,9 @@ mod tests {
 #[cfg(test)]
 mod pq_tests {
     use super::*;
-
+    fn acvp_hex(s: &str) -> Vec<u8> {
+        hex::decode(s).expect("valid ACVP hex")
+    }
     fn seed32(label: &str) -> Vec<u8> {
         sha256(format!("nyxel-golden-{label}").as_bytes().to_vec())
     }
@@ -687,7 +689,56 @@ mod pq_tests {
         assert!(mlkem1024_decapsulate(vec![0u8; 1568], vec![0u8; 63]).is_err());
         assert!(mlkem1024_decapsulate(vec![0u8; 1567], kem_seed).is_err());
     }
+    #[test]
+    fn mlkem1024_nist_acvp_keygen_kat() {
+        let vectors: serde_json::Value =
+            serde_json::from_str(include_str!("../tests/vectors/mlkem1024_acvp.json"))
+                .expect("parse ACVP vectors");
 
+        let v = &vectors["keygen"];
+        let seed = [acvp_hex(v["d"].as_str().unwrap()), acvp_hex(v["z"].as_str().unwrap())]
+            .concat();
+
+        let actual = mlkem1024_public_key(seed).expect("derive public key");
+        let expected = acvp_hex(v["ek"].as_str().unwrap());
+
+        assert_eq!(actual, expected, "NIST keygen tcId {}", v["tcId"]);
+    }
+    #[test]
+    fn mlkem1024_nist_acvp_encapsulation_kat() {
+        let vectors: serde_json::Value =
+            serde_json::from_str(include_str!("../tests/vectors/mlkem1024_acvp.json"))
+                .expect("parse ACVP vectors");
+
+        let v = &vectors["encapsulation"];
+        let ek_bytes = acvp_hex(v["ek"].as_str().unwrap());
+        let m: [u8; 32] = acvp_hex(v["m"].as_str().unwrap())
+            .try_into()
+            .expect("32-byte m");
+
+        let ek = mlkem_ek_from_bytes(&ek_bytes).expect("parse public key");
+        let (ct, k) = ek.encapsulate_deterministic(&m.into());
+
+        assert_eq!(ct.to_vec(), acvp_hex(v["c"].as_str().unwrap()));
+        assert_eq!(k.to_vec(), acvp_hex(v["k"].as_str().unwrap()));
+    }
+    #[test]
+    fn mlkem1024_nist_acvp_decapsulation_kat() {
+        let vectors: serde_json::Value =
+            serde_json::from_str(include_str!("../tests/vectors/mlkem1024_acvp.json"))
+                .expect("parse ACVP vectors");
+
+        let v = &vectors["decapsulation"];
+        let seed = [acvp_hex(v["d"].as_str().unwrap()), acvp_hex(v["z"].as_str().unwrap())]
+            .concat();
+        let ciphertext = acvp_hex(v["c"].as_str().unwrap());
+        let expected = acvp_hex(v["k"].as_str().unwrap());
+
+        let actual = mlkem1024_decapsulate(ciphertext, seed)
+            .expect("decapsulate NIST ciphertext");
+
+        assert_eq!(actual, expected, "NIST decapsulation tcId {}", v["tcId"]);
+    }
     #[test]
     fn mldsa65_fips204_self_golden_and_roundtrip() {
         let dsa_seed = seed32("mldsa-xi"); // 32-byte xi
