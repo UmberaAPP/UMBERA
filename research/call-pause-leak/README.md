@@ -80,3 +80,7 @@ Python 3 with numpy and scikit-learn:
 Real phones, real cameras, mobile networks, Tor, video calls (picture movement can show in video traffic), group
 calls, the desktop application, the fact and length of a call, longer or human recordings, stronger models than the
 ones listed. No statement is made about the absence of leaks outside the listed methods.
+
+## Who
+
+Measured, fixed and published by Umbera (https://umbera.app). Questions and corrections are welcome in the issues of this repository.

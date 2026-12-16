@@ -18,3 +18,4 @@ Balanced accuracy, % (50 = guessing). Sizes and timing: random forest / logistic
 | after-i2i_direct | iPhone -> iPhone | direct | constant bitrate only | 2 | 44.2 | 43.7 | 51.8 | 58.7 | within chance | 99.2 | 49.7 / 50.0 / 56.9 | 136.0 |
 
 Single recordings scatter around these means (per-run values are in results.json); one recording alone can reach 61% with the protection on.
+
