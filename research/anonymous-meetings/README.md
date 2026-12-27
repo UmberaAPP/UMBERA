@@ -20,6 +20,20 @@ shows that every issue record is equally consistent with the spent pass.
 | Meeting link, key in the fragment | `kotlin/src/commonMain/kotlin/app/umbera/core/meet/MeetLink.kt` |
 | Second layer of media keys, X25519 + ML-KEM-1024 | `kotlin/src/commonMain/kotlin/app/umbera/core/webrtc/CallFrameE2ee.kt`, `core/src/callkey.rs` |
 
+## Meetings have their own exponent
+
+`BlindPass.kt` is shared with Communities. Its `premiumExponent(epoch)` is the
+Communities denomination, not the meeting one. Do not compare the script with it.
+
+| Used for | Public exponent: first prime at or above | FDH domain |
+|---|---|---|
+| Communities | `65537 + 512*epoch` | the one in `BlindPass.kt` |
+| Meetings (this script) | `65537 + 512*epoch + 256` | `UMBERA-MEET-PREMIUM-v1:<epoch>` |
+
+`epoch` is the week number. The app and the server use the same meeting formula,
+so a meeting pass is not accepted by Communities and the other way round. The
+server accepts meeting passes of the current and the previous week.
+
 ## What this covers
 
 The pass breaks the cryptographic link between paying and meeting. Network
