@@ -3,6 +3,8 @@
 Preliminary measurement on emulators (Android emulator and iOS simulator on one computer), not on real phones
 and not on mobile networks.
 
+Read the study with charts: https://umbera.app/research/call-pause-leak
+
 **The protection is released in Umbera 2.1.10.** If you use the app, update.
 
 ![older build: the volume byte follows the speech](screenshots/chart-before-i2a.png)
