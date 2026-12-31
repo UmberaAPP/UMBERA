@@ -1,15 +1,17 @@
-// umbera_core::primitives — 1:1 crypto primitives (KMP-prep phase 6).
-//
-// These move the personal (1:1) message/file/backup crypto OFF the JVM-only
-// BouncyCastle provider and into this shared Rust core, so Android (uniffi→Kotlin)
-// today and iOS (uniffi→Swift) later run the SAME battle-tested implementations.
-//
-// Only mature RustCrypto/dalek crates are used — no hand-rolled primitives, no
-// weakened parameters. Where an algorithm is a fixed standard (Argon2id, AES-GCM,
-// HKDF, X25519, secp256k1/RFC6979, Ed25519, SHA-256/PBKDF2), the output is
-// byte-identical to the previous BouncyCastle output, which the golden vectors
-// assert cross-implementation. PQ algorithms (ML-KEM / ML-DSA) are migrated to the
-// FINAL FIPS standard and their new byte formats are re-captured + documented.
+//! 1:1 crypto primitives exported over FFI (KMP-prep phase 6).
+//!
+//! These move the personal (1:1) message, file and backup crypto off the
+//! JVM-only BouncyCastle provider and into this shared Rust core, so Android
+//! (uniffi to Kotlin) today and iOS (uniffi to Swift) later run the same
+//! implementations.
+//!
+//! Only mature RustCrypto and dalek crates are used. No hand-rolled
+//! primitives and no weakened parameters. Where an algorithm is a fixed
+//! standard (Argon2id, AES-GCM, HKDF, X25519, secp256k1/RFC6979, Ed25519,
+//! SHA-256/PBKDF2), the output is byte-identical to the previous BouncyCastle
+//! output, which the golden vectors assert cross-implementation. PQ
+//! algorithms (ML-KEM / ML-DSA) follow the final FIPS standard, and their
+//! byte formats are captured and documented with the functions below.
 
 use aes_gcm::{aead::Aead, aead::Payload, Aes256Gcm, KeyInit, Nonce};
 use argon2::{Algorithm, Argon2, Params, Version};
@@ -21,8 +23,12 @@ use sha2::{Digest, Sha256};
 /// Errors surfaced across the FFI. Mapped to a Kotlin/Swift exception by UniFFI.
 #[derive(Debug, thiserror::Error, uniffi::Error)]
 pub enum PrimitiveError {
+    /// AES-GCM failed, or its inputs were malformed: wrong key or IV length,
+    /// or tag mismatch on decrypt.
     #[error("aead: {0}")]
     Aead(String),
+    /// Key material had the wrong length or failed validation for the
+    /// algorithm, or deriving from it failed.
     #[error("key: {0}")]
     Key(String),
 }
@@ -266,14 +272,18 @@ use ml_kem::{Decapsulate as _, KeyExport as _};
 /// (64 B for ML-KEM-1024, 32 B for ML-DSA-65), NOT the expanded key.
 #[derive(uniffi::Record)]
 pub struct PqKeyPair {
+    /// Public key bytes in the algorithm's standard encoding.
     pub public_key: Vec<u8>,
+    /// Private key in the seed form described on the type.
     pub private_key: Vec<u8>,
 }
 
 /// Result of ML-KEM encapsulation.
 #[derive(uniffi::Record)]
 pub struct KemEncapsulation {
+    /// Ciphertext to send to the holder of the private key.
     pub ciphertext: Vec<u8>,
+    /// Shared secret established by encapsulation. Treat as secret material.
     pub shared_secret: Vec<u8>,
 }
 

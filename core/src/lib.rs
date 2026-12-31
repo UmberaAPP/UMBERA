@@ -27,8 +27,8 @@ pub mod amf;
 // because neither platform ships a PDF writer, and one copy cannot drift. See pdf.rs.
 pub mod pdf;
 
-// KMP-prep phase 6: 1:1 crypto primitives (Argon2id, AES-GCM, X25519, secp256k1,
-// Ed25519, HKDF, SHA-256/PBKDF2, ML-KEM, ML-DSA). See primitives.rs.
+/// KMP-prep phase 6: 1:1 crypto primitives (Argon2id, AES-GCM, X25519, secp256k1,
+/// Ed25519, HKDF, SHA-256/PBKDF2, ML-KEM, ML-DSA). See the module documentation.
 pub mod primitives;
 
 // Linked devices: QR linking, device certificate, transfer bundle,
